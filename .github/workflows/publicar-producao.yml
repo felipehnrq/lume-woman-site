@@ -54,6 +54,8 @@ jobs:
           cp robots.txt sitemap.xml site/
           test -s site/catalogo.html
           ! grep -qi 'noindex' site/index.html site/catalogo.html site/_headers
+          node scripts/preparar-indexacao.mjs
+          node --test seo/produto.test.mjs
 
           sed -i '/<div class="demo-alert">/d' site/index.html site/catalogo.html
           sed -i 's|<span class="footer-note">Ambiente de testes • Textos institucionais em revisão. Mensagens de pedido serão identificadas como teste.</span>||' site/index.html site/catalogo.html
@@ -79,4 +81,4 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_PROD_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy --name lumewoman --assets=./site --compatibility-date 2026-11-01
+          command: deploy --config wrangler.producao.generated.json

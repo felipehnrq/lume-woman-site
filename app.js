@@ -94,7 +94,10 @@
   function subtotal(){return cart.reduce((sum,line)=>sum+(product(line.id)?.preco||0)*line.qty,0)}
 
   // Um único card e um único produto em memória para as duas vitrines.
-  function productCard(p) { return `
+  function productCard(p) {
+    const pilot = cfg.modoTeste === false && p.publicId === 'fa2ddfee-a5cc-418c-afca-da0be55424ba';
+    const title = pilot ? `<a href="/produto/vestido-molecotton-marinho">${esc(p.nome)}</a>` : esc(p.nome);
+    return `
       <article class="product-card">
        <div class="product-img-wrap">
         <img src="${esc(p.imagem)}" alt="${esc(p.semFoto?'Foto em breve: '+p.nome:'Fotografia de '+p.nome)}" loading="lazy"/>
@@ -104,7 +107,7 @@
         </button>
        </div>
        <div class="product-meta"><span class="product-category">${esc(p.categoria)}</span>
-        <div class="product-topline"><h3 class="product-title">${esc(p.nome)}</h3><span class="product-price">${brl(p.preco)}</span></div>
+        <div class="product-topline"><h3 class="product-title">${title}</h3><span class="product-price">${brl(p.preco)}</span></div>
         <p class="product-detail">${esc(p.destaque)}</p>
        </div>
       </article>`; }
@@ -287,6 +290,10 @@
       if(loaded.error) throw loaded.error;
       items=loaded.data;featuredIds=Array.isArray(featured)?[...new Set(featured)].slice(0,4):[];
       ready=true;restoreCart();renderProducts();renderCart();
+      if (location.hash.startsWith('#peca-')) {
+        const selected = items.find(p => p.publicId === location.hash.slice(6));
+        if (selected && available(selected)) openProduct(selected.id);
+      }
     } catch(error) {
       loadFailed=true;items=[];cart=[];ready=false;
       console.error('Falha ao carregar o catálogo público:',error);
